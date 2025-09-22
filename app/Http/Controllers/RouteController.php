@@ -44,7 +44,7 @@ class RouteController extends Controller
             'origin' => 'required|string|max:255',
             'destination' => 'required|string|max:255',
             'departure_time' => 'required|date_format:H:i',
-            'arrival_time' => 'required|date_format:H:i|after:departure_time',
+            'arrival_time' => 'required|date_format:H:i|after_or_equal:departure_time',
             'vehicle_id' => 'required|exists:vehicles,id',
             'lider_id' => 'required|exists:users,id',
             'date' => 'required|date|after_or_equal:today',
@@ -53,40 +53,28 @@ class RouteController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error de validación',
-                'errors' => $validator->errors()
-            ], 422);
+            return back()->withErrors($validator)->withInput();
         }
 
-        try {
-            // Verificar que el vehículo no esté asignado a otra ruta en la misma fecha
-            $existingRoute = Route::where('vehicle_id', $request->vehicle_id)
-                ->where('date', $request->date)
-                ->where('status', 'active')
-                ->first();
+        // Verificar que el vehículo no esté asignado a otra ruta en la misma fecha
+        $existingRoute = Route::where('vehicle_id', $request->vehicle_id)
+            ->where('date', $request->date)
+            ->where('status', 'active')
+            ->first();
 
-            if ($existingRoute) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'El vehículo ya está asignado a otra ruta en esta fecha'
-                ], 400);
-            }
-
-            $route = Route::create($request->all());
-            
-            return response()->json([
-                'success' => true,
-                'message' => 'Ruta creada exitosamente',
-                'route' => $route->load(['vehicle', 'lider'])
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al crear la ruta: ' . $e->getMessage()
-            ], 500);
+        if ($existingRoute) {
+            return back()->withErrors([
+                'vehicle_id' => 'El vehículo ya está asignado a otra ruta en esta fecha'
+            ])->withInput();
         }
+
+        // Crear ruta
+        $route = Route::create($request->all());
+
+        // 🔥 Redirigir con mensaje flash
+        return redirect()
+            ->route('routes.index')
+            ->with('success', 'Ruta creada exitosamente');
     }
 
     /**

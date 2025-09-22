@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use App\Models\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;  
 
 class AttendanceController extends Controller
 {
@@ -13,13 +14,17 @@ class AttendanceController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-    {
-        $attendances = Attendance::with(['route.vehicle', 'route.lider'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+{
+    $attendances = Attendance::with(['route.vehicle', 'route.lider'])
+        ->orderBy('created_at', 'desc')
+        ->paginate(15);
 
-        return view('attendances.index', compact('attendances'));
-    }
+    $users = User::all();   // 🔹 Necesario para el select de usuarios
+    $routes = Route::all(); // 🔹 Necesario para el select de rutas
+
+    return view('attendances.index', compact('attendances', 'users', 'routes'));
+}
+
 
     /**
      * Show the form for creating a new resource.

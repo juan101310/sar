@@ -196,7 +196,8 @@
                 </button>
             </div>
             
-            <form id="addRouteForm" class="space-y-4">
+            <form id="addRouteForm" method="POST" action="{{ route('routes.store') }}" class="space-y-4">
+                @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nombre de la Ruta *</label>
@@ -305,35 +306,33 @@
     }
     
     function openAssignLiderModal(routeId) {
-        // Implement assign lider modal
         alert('Funcionalidad de asignar líder en desarrollo');
     }
     
     function openChangeStatusModal(routeId) {
-        // Implement change status modal
         alert('Funcionalidad de cambiar estado en desarrollo');
     }
     
     function deleteRoute(routeId) {
         if (confirm('¿Estás seguro de que deseas eliminar esta ruta?')) {
-            // Implement delete functionality
-            alert('Funcionalidad de eliminar ruta en desarrollo');
+            document.getElementById('deleteForm-' + routeId).submit();
         }
     }
     
-    // Form submission
-    document.getElementById('addRouteForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        // Implement form submission
-        alert('Funcionalidad de crear ruta en desarrollo');
-    });
-    
-    // Close modal when clicking outside
+    // Cerrar modal al hacer click fuera
     document.getElementById('addRouteModal').addEventListener('click', function(e) {
         if (e.target === this) {
             closeAddRouteModal();
         }
     });
 </script>
-@endsection 
+
+<!-- Formulario oculto para borrar rutas -->
+@foreach($routes as $route)
+<form id="deleteForm-{{ $route->id }}" action="{{ route('routes.destroy', $route->id) }}" method="POST" class="hidden">
+    @csrf
+    @method('DELETE')
+</form>
+@endforeach
+
+@endsection
